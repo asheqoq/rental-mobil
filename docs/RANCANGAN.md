@@ -285,6 +285,8 @@ erDiagram
 
 ## 6. Keamanan Wajib (Versi Sederhana & Praktis)
 
+- **Tampilan terpisah Customer & Admin:** Jangan tampilkan tombol/link login admin di halaman publik customer. Admin memiliki area tersendiri di `/admin/login` dan `/admin/*`.
+- **Gambar wajib per unit:** Setiap kendaraan (mobil maupun bus) wajib memiliki foto unit agar pelanggan bisa melihat kondisi/jenis kendaraan dengan jelas (diunggah dari panel admin ke `public/uploads/vehicles/`).
 - **Validasi ganda (FE + BE):** Semua form divalidasi dengan **Zod** di browser dan di API server.
 - **CAPTCHA:** Cloudflare Turnstile pada form checkout & cek booking (ada *test key* lokal agar gampang dites).
 - **Rate Limiting:** Fungsi sederhana di `src/lib/security/rate-limit.ts` untuk membatasi spam (contoh: maks 5 booking per 10 menit per IP, maks 5 gagal login per 15 menit).
