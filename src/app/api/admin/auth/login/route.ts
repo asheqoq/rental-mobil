@@ -4,6 +4,7 @@ import { query } from "@/lib/db";
 import { loginSchema } from "@/lib/validators";
 import { ADMIN_COOKIE_NAME, createAdminToken } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/security";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +26,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { email, password } = parsed.data;
+    const { email, password, captchaToken } = parsed.data;
+    const captchaOk = await verifyTurnstile(captchaToken);
+    if (!captchaOk) {
+      return NextResponse.json(
+        { error: "Verifikasi anti-bot (CAPTCHA) gagal. Silakan coba lagi." },
+        { status: 400 }
+      );
+    }
+
     const res = await query<{
       id: number;
       name: string;

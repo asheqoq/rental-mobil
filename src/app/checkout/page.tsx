@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import CustomerNavbar from "@/components/customer/CustomerNavbar";
 import CustomerFooter from "@/components/customer/CustomerFooter";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -35,6 +36,8 @@ function CheckoutContent() {
   );
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,11 +62,13 @@ function CheckoutContent() {
           email,
           customerNotes,
           paymentMethod,
+          captchaToken,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || "Gagal membuat pemesanan");
+        setCaptchaResetKey((k) => k + 1);
         return;
       }
       router.push(`/pembayaran/${json.data.bookingCode}`);
@@ -182,6 +187,8 @@ function CheckoutContent() {
             placeholder="Misal: penjemputan tepat di lobby utama"
           />
         </div>
+
+        <TurnstileWidget onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
         <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
           <ShieldCheck className="w-4 h-4 shrink-0" />

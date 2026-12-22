@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, Car } from "lucide-react";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -10,6 +11,8 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -19,11 +22,12 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, captchaToken }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Login gagal");
+        setCaptchaResetKey((k) => k + 1);
         return;
       }
       router.push("/admin");
@@ -84,6 +88,8 @@ export default function AdminLoginPage() {
               />
             </div>
           </div>
+
+          <TurnstileWidget onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
           <button
             type="submit"
